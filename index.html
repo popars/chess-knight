@@ -17,7 +17,7 @@ header{height:54px;flex:none;display:flex;align-items:center;justify-content:spa
 .top-actions{display:flex;gap:8px}
 button.action{background:var(--panel2);border:1px solid #405166;color:var(--text);border-radius:8px;padding:8px 12px;font:inherit;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;transition:.15s}
 button.action:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}button.action:disabled{opacity:.38;cursor:not-allowed}button.primary{background:var(--accent);border-color:var(--accent);color:#20232a}
-.layout{flex:1;min-height:0;display:grid;grid-template-columns:210px minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:190px minmax(420px,1fr) minmax(190px,260px);gap:14px;align-items:center}
 .sidebar,.player-panel,.opponent-panel{background:rgba(25,34,46,.82);border:1px solid #2d3d50;border-radius:14px;min-width:0}
 .sidebar{padding:16px;display:flex;flex-direction:column;gap:18px}
 .section-label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px}
@@ -25,12 +25,12 @@ button.action:hover:not(:disabled){border-color:var(--accent);transform:translat
 .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{padding:10px 8px;background:#111923;border-radius:9px}.stat strong{display:block;font-size:19px;font-variant-numeric:tabular-nums}.stat span{font-size:10px;color:var(--muted)}
 .recent{display:flex;flex-direction:column;gap:7px}.recent-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#c7d1dc}.recent-row span:last-child{font-variant-numeric:tabular-nums;color:var(--muted)}
 .model-state{margin-top:auto;padding:10px;border-radius:9px;background:#111923;font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}.dot{width:7px;height:7px;border-radius:50%;background:#d6a84d;flex:none;margin-top:4px}.dot.ready{background:var(--good)}.dot.error{background:var(--danger)}
-.player-panel,.opponent-panel{padding:12px;display:flex;flex-direction:column;min-height:0;gap:9px}
+.player-panel,.opponent-panel{padding:12px;display:flex;flex-direction:column;min-height:0;gap:9px;align-self:center}.player-panel{width:100%;max-width:calc(100dvh - 70px);justify-self:center}.opponent-panel{width:100%;max-width:270px;justify-self:center}
 .player-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px}
 .person{display:flex;align-items:center;gap:9px;min-width:0}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#334457;font-size:19px;flex:none}.avatar.ai{background:#3b344e}.person-name{font-size:13px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.person-sub{font-size:10px;color:var(--muted)}
 .pill{font-size:10px;color:var(--good);background:#1e3a32;padding:4px 8px;border-radius:20px;white-space:nowrap}.pill.wait{color:#e6c37a;background:#3b3220}.pill.done{color:#c2cbd6;background:#303b49}
 .board-meta{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px}.board-meta strong{color:var(--text);font-variant-numeric:tabular-nums}
-.board-wrap{width:min(100%,calc(100dvh - 205px));max-width:100%;aspect-ratio:1;max-height:100%;margin:auto;background:#141d28;padding:clamp(5px,.8vw,10px);border:1px solid #344457;border-radius:12px;box-shadow:0 12px 36px #0004;display:flex;min-height:0}
+.board-wrap{width:100%;max-width:100%;aspect-ratio:1;max-height:100%;margin:auto;background:#141d28;padding:clamp(5px,.8vw,10px);border:1px solid #344457;border-radius:12px;box-shadow:0 12px 36px #0004;display:flex;min-height:0}
 .board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;border:2px solid #344657;border-radius:4px;overflow:hidden}
 .square{border:0;border-radius:0;position:relative;display:grid;place-items:center;padding:0;color:#101820;min-width:0;min-height:0}
 .square.player{cursor:pointer}.square.player:focus-visible{outline:3px solid var(--accent);outline-offset:-4px;z-index:2}
@@ -39,12 +39,13 @@ button.action:hover:not(:disabled){border-color:var(--accent);transform:translat
 .square.current{box-shadow:inset 0 0 0 3px var(--accent)}
 .square .piece{font-size:clamp(22px,4.4vmin,52px);line-height:1;z-index:3;filter:drop-shadow(0 2px 1px #0005)}
 .coord{position:absolute;font-size:clamp(7px,1.1vmin,10px);font-weight:700;opacity:.7;z-index:4}.coord.file{bottom:2px;right:4px}.coord.rank{top:1px;left:4px}
+.player-panel .board-wrap{width:min(100%,calc(100dvh - 116px))}.opponent-panel .board-wrap{width:min(100%,170px)}
 .panel-footer{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:10px}.panel-footer strong{color:var(--text)}
-.match-footer{display:flex;align-items:center;justify-content:center;gap:12px;min-height:34px;color:var(--muted);font-size:11px;text-align:center}
+.match-footer{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:12px;min-height:38px;padding:9px 16px;background:#19222e;border:1px solid #405166;border-radius:9px;color:var(--text);font-size:12px;text-align:center;z-index:15;box-shadow:0 8px 28px #0006;max-width:calc(100vw - 24px)}.match-footer.waiting{border-color:#b88e45;color:#f1d28f}.match-footer.success{border-color:#43896a;color:#9ce0b8}.match-footer.failure{border-color:#a85454;color:#f0a1a1}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#19222e;border:1px solid #405166;border-radius:9px;padding:9px 14px;color:var(--text);font-size:12px;z-index:30;box-shadow:0 8px 28px #0006;max-width:calc(100vw - 24px)}
-.modal{position:fixed;inset:0;z-index:20;background:#070b10b8;display:none;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.modal-card{width:min(420px,100%);padding:24px;background:#19222e;border:1px solid #52647a;border-radius:16px;box-shadow:0 24px 80px #0009;text-align:center}.modal-card .big{font-size:34px}.modal-card h2{font-size:21px;margin:8px 0}.modal-card p{font-size:13px;color:var(--muted);margin:0 0 18px}.modal-card .action{min-width:150px}
-@media(max-width:1050px){.layout{grid-template-columns:170px minmax(0,1fr) minmax(0,1fr);gap:9px}.sidebar{padding:12px}.player-panel,.opponent-panel{padding:9px}.board-wrap{width:min(100%,calc(100dvh - 190px))}}
-@media(max-width:760px){main{padding:9px;gap:9px}header{height:48px}.brand{gap:6px}.eyebrow{font-size:8px}h1{font-size:14px}.timer{padding:6px 9px;gap:6px}.timer strong{font-size:18px;min-width:70px}.timer-label{display:none}.top-actions .action{padding:7px 8px;font-size:10px}.layout{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-items:start}.sidebar{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}.sidebar .recent{display:none}.sidebar .model-state{margin:0}.sidebar .section-label{margin-bottom:5px}.stat-main{padding:8px}.stat-main strong{font-size:19px}.stats-grid{gap:5px}.stat{padding:7px}.stat strong{font-size:16px}.player-panel,.opponent-panel{padding:7px;gap:6px}.player-head{min-height:36px}.avatar{width:28px;height:28px;font-size:16px}.person-name{font-size:11px}.person-sub{font-size:9px}.pill{font-size:9px;padding:3px 6px}.board-wrap{width:100%;padding:4px}.board-meta{font-size:9px}.panel-footer{font-size:9px}.match-footer{grid-column:1/-1;min-height:24px}}
+
+@media(max-width:1050px){.layout{grid-template-columns:160px minmax(340px,1fr) 210px;gap:9px}.sidebar{padding:12px}.player-panel,.opponent-panel{padding:9px}.player-panel{max-width:calc(100dvh - 110px)}.opponent-panel .board-wrap{width:min(100%,190px)}}
+@media(max-width:760px){main{padding:9px;gap:9px}header{height:48px}.brand{gap:6px}.eyebrow{font-size:8px}h1{font-size:14px}.timer{padding:6px 9px;gap:6px}.timer strong{font-size:18px;min-width:70px}.timer-label{display:none}.top-actions .action{padding:7px 8px;font-size:10px}.layout{grid-template-columns:minmax(0,1fr) minmax(110px,32%);grid-template-rows:auto auto;align-items:start}.player-panel{max-width:none}.opponent-panel{max-width:none}.player-panel .board-wrap{width:100%}.opponent-panel .board-wrap{width:min(100%,170px)}.sidebar{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}.sidebar .recent{display:none}.sidebar .model-state{margin:0}.sidebar .section-label{margin-bottom:5px}.stat-main{padding:8px}.stat-main strong{font-size:19px}.stats-grid{gap:5px}.stat{padding:7px}.stat strong{font-size:16px}.player-panel,.opponent-panel{padding:7px;gap:6px}.player-head{min-height:36px}.avatar{width:28px;height:28px;font-size:16px}.person-name{font-size:11px}.person-sub{font-size:9px}.pill{font-size:9px;padding:3px 6px}.board-wrap{width:100%;padding:4px}.board-meta{font-size:9px}.panel-footer{font-size:9px}.match-footer{grid-column:1/-1;min-height:24px}}
 @media(max-width:420px){.layout{gap:6px}.player-panel,.opponent-panel{padding:5px}.person{gap:5px}.avatar{width:24px;height:24px}.person-name{max-width:70px}.pill{font-size:8px}.board-wrap{padding:3px}.square .piece{font-size:clamp(19px,7vw,30px)}}
 </style>
 </head>
@@ -82,7 +83,6 @@ button.action:hover:not(:disabled){border-color:var(--accent);transform:translat
  <div class="match-footer" id="matchMessage">Нажми «Новый матч», чтобы получить случайную стартовую клетку и начать дуэль.</div>
 </div>
 </main>
-<div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="modal-card"><div class="big" id="resultIcon">🏆</div><h2 id="resultTitle">Матч завершён</h2><p id="resultText"></p><button class="action primary" id="again">Сыграть ещё</button></div></div>
 <script>
 (() => {
 'use strict';
@@ -92,9 +92,9 @@ const ALL_SQUARES=Array.from({length:64},(_,i)=>FILES[i%8]+ROWS[Math.floor(i/8)]
 const $=id=>document.getElementById(id);
 const names=['KnightFox','SilentBishop','PixelRider','RookRunner','Mistral','NeuralNinja','BlueComet','EndgameBot','LunaKnight','Vector'];
 const avatars=['🤖','🦊','🧠','👾','♟️','🛰️'];
-let playerPath=[],aiPath=[],start=null,startedAt=0,elapsed=0,timerId=null,aiTimer=null,session=null,modelReady=false,modelError='',matchStarted=false,matchSaved=false,aiBusy=false,aiDone=false,playerDone=false,aiFinishedAt=null,playerFinishedAt=null,aiName='';
-let stats=loadStats();
-function loadStats(){try{return JSON.parse(localStorage.getItem('knight-duel-stats'))||{wins:0,rounds:0,best:null,streak:0,history:[]}}catch{return{wins:0,rounds:0,best:null,streak:0,history:[]}}}
+let playerPath=[],aiPath=[],start=null,startedAt=0,elapsed=0,timerId=null,aiTimer=null,session=null,modelReady=false,modelError='',matchStarted=false,matchSaved=false,aiBusy=false,aiDone=false,playerDone=false,aiFinishedAt=null,playerFinishedAt=null,aiName='',openingWait=false;
+let stats=loadStats();stats.playerSamples=stats.playerSamples||0;stats.avgPlayerMoveMs=stats.avgPlayerMoveMs??null;
+function loadStats(){try{return JSON.parse(localStorage.getItem('knight-duel-stats'))||{wins:0,rounds:0,best:null,streak:0,history:[],avgPlayerMoveMs:null,playerSamples:0}}catch{return{wins:0,rounds:0,best:null,streak:0,history:[],avgPlayerMoveMs:null,playerSamples:0}}}
 function saveStats(){try{localStorage.setItem('knight-duel-stats',JSON.stringify(stats))}catch{}}
 function pos(square){return{x:FILES.indexOf(square[0]),y:8-Number(square[1])}}
 function sq(p){return FILES[p.x]+(8-p.y)}
@@ -121,7 +121,7 @@ async function loadModel(){
   session=await ort.InferenceSession.create('./knight.onnx',{executionProviders:['wasm'],externalData:[{path:'knight.onnx.data',data:'./knight.onnx.data'}]});
   modelReady=true;setModelState('Нейросеть загружена · ONNX Runtime','ready');
   console.info('ONNX inputs',session.inputNames,session.inputMetadata,'outputs',session.outputNames,session.outputMetadata);
-  if(matchStarted&&!aiDone)scheduleAi(150);
+  if(matchStarted&&!aiDone&&!openingWait)scheduleAi();
  }catch(e){modelError=e.message||String(e);modelReady=false;setModelState('Ошибка загрузки модели: '+modelError,'error');console.error('ONNX load failed',e)}
 }
 function typedArray(type,length){
@@ -198,37 +198,42 @@ function render(){
 function newMatch(){
  clearTimeout(aiTimer);clearInterval(timerId);timerId=null;aiTimer=null;
  const idx=Math.floor(Math.random()*64);start=pos(ALL_SQUARES[idx]);playerPath=[{...start}];aiPath=[{...start}];
- startedAt=0;elapsed=0;matchStarted=false;matchSaved=false;aiBusy=false;aiDone=false;playerDone=false;aiFinishedAt=null;playerFinishedAt=null;
+ startedAt=0;elapsed=0;matchStarted=false;matchSaved=false;aiBusy=false;aiDone=false;playerDone=false;aiFinishedAt=null;playerFinishedAt=null;openingWait=false;
  aiName=names[Math.floor(Math.random()*names.length)];$('aiName').textContent=aiName;$('aiAvatar').textContent=avatars[Math.floor(Math.random()*avatars.length)];
- $('timer').textContent='00:00.0';$('matchMessage').textContent='Обе стороны стартуют с '+sq(start)+'. Сделай первый ход — время пойдёт одновременно.';
- $('resultModal').classList.remove('show');render();
+ $('timer').textContent='00:00.0';setNotice('Обе стороны стартуют с '+sq(start)+'. Сделай первый ход — время пойдёт одновременно.','');
+ render();
  if(modelReady)setModelState('Соперник подключён · '+aiName,'ready');
 }
 function playerMove(p){
- if(!start||playerDone)return;
+ if(!start||playerDone||openingWait)return;
  if(!modelReady){$('matchMessage').textContent=modelError?'Нейросеть не загрузилась: '+modelError:'Подключаем нейросеть — первый ход пока недоступен.';return;}
  if(!legal(playerPath).some(q=>same(q,p)))return;
  startClock();playerPath.push(p);
  if(terminal(playerPath)){playerDone=true;playerFinishedAt=elapsedNow()}
- render();$('matchMessage').textContent='Матч идёт · '+(playerPath.length-1)+' твоих ходов · '+(aiPath.length-1)+' ходов соперника';
- if(!aiDone)scheduleAi(180);
+ render();
+ if(!aiDone&&aiPath.length===1){openingWait=true;aiBusy=true;setNotice('Соперник обдумывает первый ход…','waiting');aiTimer=setTimeout(()=>{openingWait=false;aiBusy=false;scheduleAi(0)},1000)}
+ else if(!aiDone)scheduleAi();
  checkMatch();
 }
-function scheduleAi(delay=400){if(aiDone||aiBusy||!matchStarted||!modelReady)return;clearTimeout(aiTimer);aiTimer=setTimeout(runAi,delay)}
+function aiTargetDelay(){const observed=Number(stats.avgPlayerMoveMs)||4000;return Math.max(500,Math.min(20000,observed*0.94))}
+function randomAiDelay(){const target=aiTargetDelay();return Math.round(target*(0.55+Math.random()*0.90))}
+function setNotice(message,state=''){const el=$('matchMessage');el.textContent=message;el.className='match-footer'+(state?' '+state:'')}
+function scheduleAi(delay=randomAiDelay()){if(aiDone||aiBusy||openingWait||!matchStarted||!modelReady)return;clearTimeout(aiTimer);aiTimer=setTimeout(runAi,delay)}
 async function runAi(){
- if(aiDone||aiBusy||!matchStarted||!modelReady)return;
+ if(aiDone||aiBusy||openingWait||!matchStarted||!modelReady)return;
  const moves=legal(aiPath);if(!moves.length){aiDone=true;render();checkMatch();return}
  aiBusy=true;
  try{
   const move=await inferMove(aiPath);
   if(!move){aiDone=true}else{aiPath.push(move);if(terminal(aiPath)){aiDone=true;aiFinishedAt=elapsedNow()}}
  }catch(e){aiDone=true;modelError=e.message||String(e);setModelState('Ошибка инференса: '+modelError,'error');console.error('AI inference failed',e)}
- finally{aiBusy=false;render();if(!aiDone)scheduleAi(430);checkMatch()}
+ finally{aiBusy=false;render();if(!aiDone)scheduleAi();checkMatch()}
 }
 function checkMatch(){
  if(matchSaved||!playerDone||!aiDone)return;
  matchSaved=true;clearInterval(timerId);timerId=null;elapsed=elapsedNow();$('timer').textContent=fmtTime(elapsed);
  const playerWon=playerPath.length===64,aiWon=aiPath.length===64;
+ const measuredPlayerTime=playerFinishedAt??elapsedNow();const measuredMoves=Math.max(1,playerPath.length-1);const sample=measuredPlayerTime/measuredMoves;stats.playerSamples=(stats.playerSamples||0)+1;stats.avgPlayerMoveMs=stats.avgPlayerMoveMs==null?sample:stats.avgPlayerMoveMs+(sample-stats.avgPlayerMoveMs)/stats.playerSamples;
  let result,headline,icon;
  if(playerWon&&aiWon){const pt=playerFinishedAt??elapsed,at=aiFinishedAt??elapsed;result=pt<=at?'Победа':'Поражение';headline=pt<=at?'Ты быстрее!':'Соперник быстрее';icon=pt<=at?'🏆':'🤖'}
  else if(playerWon){result='Победа';headline='Ты прошёл маршрут!';icon='🏆'}
@@ -236,12 +241,9 @@ function checkMatch(){
  else{result='Ничья';headline='Оба коня застряли';icon='🤝'}
  stats.rounds++;if(result==='Победа'){stats.wins++;stats.streak++;const playerTime=playerFinishedAt??elapsed;if(stats.best==null||playerTime<stats.best)stats.best=playerTime}else stats.streak=0;
  stats.history.unshift({result,time:elapsed});stats.history=stats.history.slice(0,8);saveStats();updateStatsUI();
- $('matchMessage').textContent='Матч завершён · '+result+' · '+fmtTime(elapsed);
- $('resultIcon').textContent=icon;$('resultTitle').textContent=headline;
- $('resultText').textContent='Ты: '+playerPath.length+'/64 · '+aiName+': '+aiPath.length+'/64 · время матча '+fmtTime(elapsed)+'.';
- $('resultModal').classList.add('show');
+ const notice=result==='Победа'?'success':result==='Поражение'?'failure':'';setNotice((result==='Победа'?'🏆 ':result==='Поражение'?'🤖 ':'🤝 ')+headline+' · '+fmtTime(elapsed)+' · Нажми «Новый матч», чтобы сыграть ещё.',notice);
 }
-$('newMatch').addEventListener('click',newMatch);$('again').addEventListener('click',newMatch);
+$('newMatch').addEventListener('click',newMatch);
 document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n')newMatch()});
 updateStatsUI();newMatch();loadModel();
 })();
