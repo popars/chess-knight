@@ -4,115 +4,245 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10151d">
-<title>Маршрут коня — Knight's Tour</title>
+<title>Маршрут коня — Duel</title>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#10151d;--panel:#19222e;--panel2:#202c3a;--text:#edf2f7;--muted:#91a0b2;--accent:#e6b85c;--good:#73c69a;--danger:#e47777;--light:#f0d9b5;--dark:#b58863}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;width:100%;background:var(--bg)}
 body{background:radial-gradient(ellipse at 50% -20%,#26364a 0,transparent 55%),var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
-main{height:100dvh;width:100%;display:flex;flex-direction:column;padding:10px clamp(10px,2vw,26px) 12px;gap:8px}
-header{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px}
-.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.eyebrow{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}h1{font-size:15px;line-height:1;margin:0;font-weight:650;color:#dbe4ed}
-.progress{flex:1;max-width:460px;display:flex;align-items:center;gap:10px}.progress strong{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}.track{height:6px;flex:1;background:#0d131b;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#b88a3f,var(--accent));transition:width .2s}.progress span{color:var(--muted);font-size:11px;min-width:28px;text-align:right}
-.game{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-.board-wrap{height:100%;width:min(100%,calc(100dvh - 116px));max-width:calc(100dvh - 116px);aspect-ratio:1;background:var(--panel);padding:clamp(5px,1vw,12px);border:1px solid #314153;border-radius:14px;box-shadow:0 18px 55px #0005;display:flex;flex-direction:column;min-height:0}
-.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);aspect-ratio:1;width:100%;height:100%;border:2px solid #344657;border-radius:5px;overflow:hidden;position:relative}
-.square{border:0;border-radius:0;position:relative;display:grid;place-items:center;padding:0;cursor:pointer;color:#101820;min-width:0;min-height:0}
-.square.light{background:var(--light)}.square.dark{background:var(--dark)}.square:focus-visible{outline:3px solid var(--accent);outline-offset:-4px;z-index:2}
-.square.visited:after{content:"";position:absolute;inset:0;background:rgba(220,35,48,.48);pointer-events:none}
-.square.current{box-shadow:inset 0 0 0 4px var(--accent)}.square.legal{box-shadow:inset 0 0 0 4px #73c69a}.square.legal:before{content:"";width:30%;height:30%;border-radius:50%;background:#247b54;position:absolute;z-index:2}
-.square .piece{font-size:clamp(24px,7vmin,64px);line-height:1;z-index:3;filter:drop-shadow(0 2px 1px #0005)}.square.current .piece{color:#17202a}
-.coord{position:absolute;font-size:clamp(8px,1.5vmin,11px);font-weight:700;opacity:.7;z-index:4}.coord.file{bottom:2px;right:4px}.coord.rank{top:1px;left:4px}
-.controls{height:38px;flex:none;display:flex;align-items:center;justify-content:center;gap:8px}.status{color:var(--muted);font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:auto}
-button.action{background:var(--panel2);border:1px solid #405166;color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;transition:.15s}
+main{min-height:100dvh;width:100%;display:flex;flex-direction:column;padding:12px clamp(12px,2vw,28px) 16px;gap:12px}
+header{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #293747;padding-bottom:10px}
+.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap}.eyebrow{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}h1{font-size:17px;line-height:1;margin:0;font-weight:700;color:#dbe4ed}
+.timer{display:flex;align-items:center;gap:10px;padding:7px 15px;background:#0d131b;border:1px solid #344457;border-radius:10px;font-variant-numeric:tabular-nums}.timer-label{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.timer strong{font-size:22px;line-height:1;min-width:82px;text-align:center}
+.top-actions{display:flex;gap:8px}
+button.action{background:var(--panel2);border:1px solid #405166;color:var(--text);border-radius:8px;padding:8px 12px;font:inherit;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;transition:.15s}
 button.action:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}button.action:disabled{opacity:.38;cursor:not-allowed}button.primary{background:var(--accent);border-color:var(--accent);color:#20232a}
-.toast{position:fixed;bottom:58px;left:50%;transform:translateX(-50%);background:#19222e;border:1px solid #405166;border-radius:8px;padding:7px 12px;color:var(--good);font-size:12px;pointer-events:none;z-index:5;opacity:0;transition:opacity .15s}.toast.show{opacity:1}
-.end-screen{position:fixed;left:50%;bottom:58px;z-index:20;transform:translate(-50%,10px);display:flex;justify-content:center;width:max-content;max-width:calc(100vw - 24px);padding:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,transform .18s,visibility .18s}
-.end-screen.visible{opacity:1;visibility:visible;transform:translate(-50%,0)}.end-card{display:flex;align-items:center;gap:10px;width:auto;max-width:100%;padding:9px 12px;background:rgba(25,34,46,.96);border:1px solid #52647a;border-radius:12px;box-shadow:0 8px 28px #0006;text-align:left;pointer-events:auto}
-.end-icon{font-size:20px;line-height:1}.end-card h2{font-size:13px;white-space:nowrap;margin:0}.end-card p{color:var(--muted);margin:0;font-size:11px;max-width: min(34vw,300px)}.end-card .action{font-size:11px;padding:7px 10px;flex:none}
-@media(max-width:600px){main{padding:8px;gap:6px}header{height:38px}.brand{gap:6px}.eyebrow{font-size:8px}h1{font-size:13px}.progress{gap:6px;max-width:52%}.progress strong{font-size:12px}.progress span{font-size:10px}.board-wrap{width:min(100%,calc(100dvh - 104px));max-width:calc(100dvh - 104px);padding:4px;border-radius:9px}.controls{height:36px;gap:5px}.status{font-size:10px}.action{padding:7px 8px!important;font-size:11px!important}}
-@media(max-height:520px){main{padding:5px 10px;gap:4px}header{height:30px}.board-wrap{width:min(calc(100dvh - 82px),calc(100vw - 20px));max-width:calc(100dvh - 82px);padding:3px}.controls{height:30px}.end-screen{bottom:42px}.end-card{padding:6px 9px}.end-card p{max-width:28vw}}
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:210px minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.sidebar,.player-panel,.opponent-panel{background:rgba(25,34,46,.82);border:1px solid #2d3d50;border-radius:14px;min-width:0}
+.sidebar{padding:16px;display:flex;flex-direction:column;gap:18px}
+.section-label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px}
+.stat-main{padding:13px;background:#111923;border:1px solid #344457;border-radius:10px}.stat-main strong{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.15}.stat-main span{font-size:11px;color:var(--muted)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{padding:10px 8px;background:#111923;border-radius:9px}.stat strong{display:block;font-size:19px;font-variant-numeric:tabular-nums}.stat span{font-size:10px;color:var(--muted)}
+.recent{display:flex;flex-direction:column;gap:7px}.recent-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#c7d1dc}.recent-row span:last-child{font-variant-numeric:tabular-nums;color:var(--muted)}
+.model-state{margin-top:auto;padding:10px;border-radius:9px;background:#111923;font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}.dot{width:7px;height:7px;border-radius:50%;background:#d6a84d;flex:none;margin-top:4px}.dot.ready{background:var(--good)}.dot.error{background:var(--danger)}
+.player-panel,.opponent-panel{padding:12px;display:flex;flex-direction:column;min-height:0;gap:9px}
+.player-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px}
+.person{display:flex;align-items:center;gap:9px;min-width:0}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#334457;font-size:19px;flex:none}.avatar.ai{background:#3b344e}.person-name{font-size:13px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.person-sub{font-size:10px;color:var(--muted)}
+.pill{font-size:10px;color:var(--good);background:#1e3a32;padding:4px 8px;border-radius:20px;white-space:nowrap}.pill.wait{color:#e6c37a;background:#3b3220}.pill.done{color:#c2cbd6;background:#303b49}
+.board-meta{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px}.board-meta strong{color:var(--text);font-variant-numeric:tabular-nums}
+.board-wrap{width:min(100%,calc(100dvh - 205px));max-width:100%;aspect-ratio:1;max-height:100%;margin:auto;background:#141d28;padding:clamp(5px,.8vw,10px);border:1px solid #344457;border-radius:12px;box-shadow:0 12px 36px #0004;display:flex;min-height:0}
+.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;border:2px solid #344657;border-radius:4px;overflow:hidden}
+.square{border:0;border-radius:0;position:relative;display:grid;place-items:center;padding:0;color:#101820;min-width:0;min-height:0}
+.square.player{cursor:pointer}.square.player:focus-visible{outline:3px solid var(--accent);outline-offset:-4px;z-index:2}
+.square.light{background:var(--light)}.square.dark{background:var(--dark)}
+.square.visited:after{content:"";position:absolute;inset:0;background:rgba(229,57,53,.48);pointer-events:none}
+.square.current{box-shadow:inset 0 0 0 3px var(--accent)}
+.square .piece{font-size:clamp(22px,4.4vmin,52px);line-height:1;z-index:3;filter:drop-shadow(0 2px 1px #0005)}
+.coord{position:absolute;font-size:clamp(7px,1.1vmin,10px);font-weight:700;opacity:.7;z-index:4}.coord.file{bottom:2px;right:4px}.coord.rank{top:1px;left:4px}
+.panel-footer{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:10px}.panel-footer strong{color:var(--text)}
+.match-footer{display:flex;align-items:center;justify-content:center;gap:12px;min-height:34px;color:var(--muted);font-size:11px;text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#19222e;border:1px solid #405166;border-radius:9px;padding:9px 14px;color:var(--text);font-size:12px;z-index:30;box-shadow:0 8px 28px #0006;max-width:calc(100vw - 24px)}
+.modal{position:fixed;inset:0;z-index:20;background:#070b10b8;display:none;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.modal-card{width:min(420px,100%);padding:24px;background:#19222e;border:1px solid #52647a;border-radius:16px;box-shadow:0 24px 80px #0009;text-align:center}.modal-card .big{font-size:34px}.modal-card h2{font-size:21px;margin:8px 0}.modal-card p{font-size:13px;color:var(--muted);margin:0 0 18px}.modal-card .action{min-width:150px}
+@media(max-width:1050px){.layout{grid-template-columns:170px minmax(0,1fr) minmax(0,1fr);gap:9px}.sidebar{padding:12px}.player-panel,.opponent-panel{padding:9px}.board-wrap{width:min(100%,calc(100dvh - 190px))}}
+@media(max-width:760px){main{padding:9px;gap:9px}header{height:48px}.brand{gap:6px}.eyebrow{font-size:8px}h1{font-size:14px}.timer{padding:6px 9px;gap:6px}.timer strong{font-size:18px;min-width:70px}.timer-label{display:none}.top-actions .action{padding:7px 8px;font-size:10px}.layout{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-items:start}.sidebar{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}.sidebar .recent{display:none}.sidebar .model-state{margin:0}.sidebar .section-label{margin-bottom:5px}.stat-main{padding:8px}.stat-main strong{font-size:19px}.stats-grid{gap:5px}.stat{padding:7px}.stat strong{font-size:16px}.player-panel,.opponent-panel{padding:7px;gap:6px}.player-head{min-height:36px}.avatar{width:28px;height:28px;font-size:16px}.person-name{font-size:11px}.person-sub{font-size:9px}.pill{font-size:9px;padding:3px 6px}.board-wrap{width:100%;padding:4px}.board-meta{font-size:9px}.panel-footer{font-size:9px}.match-footer{grid-column:1/-1;min-height:24px}}
+@media(max-width:420px){.layout{gap:6px}.player-panel,.opponent-panel{padding:5px}.person{gap:5px}.avatar{width:24px;height:24px}.person-name{max-width:70px}.pill{font-size:8px}.board-wrap{padding:3px}.square .piece{font-size:clamp(19px,7vw,30px)}}
 </style>
 </head>
 <body>
 <main>
 <header>
- <div class="brand"><span class="eyebrow">CHESS PUZZLE · 01</span><h1>Маршрут коня</h1></div>
- <div class="progress"><strong id="count">1 / 64</strong><div class="track"><div class="fill" id="fill"></div></div><span id="percent">2%</span></div>
+ <div class="brand"><span class="eyebrow">KNIGHT TOUR · DUEL</span><h1>Маршрут коня</h1></div>
+ <div class="timer"><span class="timer-label">Время матча</span><strong id="timer">00:00.0</strong></div>
+ <div class="top-actions"><button class="action primary" id="newMatch">Новый матч</button></div>
 </header>
-<div class="game"><section class="board-wrap" aria-label="Шахматная доска"><div class="board" id="board" role="grid" aria-label="Доска 8 на 8"></div></section></div>
-<div class="controls">
- <div class="status" id="status" aria-live="polite">Конь стоит на <strong>b1</strong>. Выбери следующую клетку.</div>
- <button class="action" id="undo" title="Z / Backspace">↶ Назад</button>
- <button class="action" id="hint">Подсказка</button>
- <button class="action" id="reset" title="R">Заново</button>
+<div class="layout">
+ <aside class="sidebar">
+  <section><p class="section-label">Твоя статистика</p><div class="stat-main"><strong id="bestTime">—</strong><span>лучшее время победы</span></div></section>
+  <section class="stats-grid">
+   <div class="stat"><strong id="wins">0</strong><span>победы</span></div>
+   <div class="stat"><strong id="rounds">0</strong><span>матчи</span></div>
+   <div class="stat"><strong id="winRate">—</strong><span>винрейт</span></div>
+   <div class="stat"><strong id="streak">0</strong><span>серия побед</span></div>
+  </section>
+  <section class="recent"><p class="section-label">Последние матчи</p><div id="recentList"><div class="recent-row"><span>Пока нет матчей</span><span>—</span></div></div></section>
+  <div class="model-state"><i class="dot" id="modelDot"></i><span id="modelStatus">Подключаем нейросеть…</span></div>
+ </aside>
+ <section class="player-panel">
+  <div class="player-head"><div class="person"><div class="avatar">♞</div><div><div class="person-name">Ты</div><div class="person-sub">Игрок · белые</div></div></div><span class="pill" id="playerState">Твой ход</span></div>
+  <div class="board-meta"><span>Твой маршрут</span><strong id="playerCount">1 / 64</strong></div>
+  <div class="board-wrap"><div class="board" id="playerBoard" role="grid" aria-label="Твоя шахматная доска"></div></div>
+  <div class="panel-footer"><span>Старт: <strong id="startSquarePlayer">—</strong></span><span>Ходы: <strong id="playerMoves">0</strong></span></div>
+ </section>
+ <section class="opponent-panel">
+  <div class="player-head"><div class="person"><div class="avatar ai" id="aiAvatar">🤖</div><div><div class="person-name" id="aiName">Ищем соперника…</div><div class="person-sub">Соперник · нейросеть</div></div></div><span class="pill wait" id="aiState">Подключение</span></div>
+  <div class="board-meta"><span>Маршрут соперника</span><strong id="aiCount">1 / 64</strong></div>
+  <div class="board-wrap"><div class="board" id="aiBoard" role="grid" aria-label="Доска соперника"></div></div>
+  <div class="panel-footer"><span>Старт: <strong id="startSquareAi">—</strong></span><span>Ходы: <strong id="aiMoves">0</strong></span></div>
+ </section>
+ <div class="match-footer" id="matchMessage">Нажми «Новый матч», чтобы получить случайную стартовую клетку и начать дуэль.</div>
 </div>
-<div class="toast" id="toast"></div>
 </main>
-<div class="end-screen" id="endScreen" role="status" aria-live="polite" aria-labelledby="endTitle">
- <div class="end-card"><div class="end-icon" id="endIcon">🏆</div><h2 id="endTitle">Победа!</h2><p id="endMessage">Ты посетил все 64 клетки.</p><button class="action primary" id="playAgain">Сыграть ещё раз</button></div>
-</div>
+<div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="modal-card"><div class="big" id="resultIcon">🏆</div><h2 id="resultTitle">Матч завершён</h2><p id="resultText"></p><button class="action primary" id="again">Сыграть ещё</button></div></div>
 <script>
 (() => {
-const N=8, START={x:1,y:7};
-const offsets=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
-const files='abcdefgh';
-let path=[{...START}], hintCell=null, finished=false;
-const board=document.getElementById('board'), countEl=document.getElementById('count'), percentEl=document.getElementById('percent'), fill=document.getElementById('fill'), status=document.getElementById('status'), toast=document.getElementById('toast'), endScreen=document.getElementById('endScreen');
-const key=(p)=>p.x+','+p.y, same=(a,b)=>a.x===b.x&&a.y===b.y;
-const name=(p)=>files[p.x]+(8-p.y);
-const inside=(p)=>p.x>=0&&p.x<8&&p.y>=0&&p.y<8;
-const visited=()=>new Set(path.map(key));
-const legal=(p)=>offsets.map(([dx,dy])=>({x:p.x+dx,y:p.y+dy})).filter(q=>inside(q)&&!visited().has(key(q)));
-function build(){
- board.innerHTML='';
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-  const p={x,y},b=document.createElement('button');b.type='button';b.className='square '+((x+y)%2?'dark':'light');b.dataset.x=x;b.dataset.y=y;b.setAttribute('role','gridcell');b.setAttribute('aria-label',name(p));b.addEventListener('click',()=>move(p));
-  const idx=path.findIndex(q=>same(q,p));
-  if(idx>=0)b.classList.add('visited');
-  if(idx===path.length-1)b.classList.add('current');
-  if(hintCell&&same(hintCell,p))b.classList.add('legal');
-  if(x===0){const r=document.createElement('span');r.className='coord rank';r.textContent=8-y;b.append(r)}
-  if(y===7){const f=document.createElement('span');f.className='coord file';f.textContent=files[x];b.append(f)}
-  if(idx===path.length-1){const k=document.createElement('span');k.className='piece';k.textContent='♞';b.append(k)}
-  else if(idx>=0){const n=document.createElement('span');n.className='coord';n.style.position='relative';n.style.fontSize='clamp(11px,2vw,16px)';n.style.fontWeight='800';n.style.opacity='.85';n.textContent=idx+1;b.append(n)}
-  board.append(b);
+'use strict';
+const SIZE=8, FILES='abcdefgh', ROWS='87654321';
+const DELTAS=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
+const ALL_SQUARES=Array.from({length:64},(_,i)=>FILES[i%8]+ROWS[Math.floor(i/8)]);
+const $=id=>document.getElementById(id);
+const names=['KnightFox','SilentBishop','PixelRider','RookRunner','Mistral','NeuralNinja','BlueComet','EndgameBot','LunaKnight','Vector'];
+const avatars=['🤖','🦊','🧠','👾','♟️','🛰️'];
+let playerPath=[],aiPath=[],start=null,startedAt=0,elapsed=0,timerId=null,aiTimer=null,session=null,modelReady=false,modelError='',matchStarted=false,matchSaved=false,aiBusy=false,aiDone=false,playerDone=false,aiFinishedAt=null,playerFinishedAt=null,aiName='';
+let stats=loadStats();
+function loadStats(){try{return JSON.parse(localStorage.getItem('knight-duel-stats'))||{wins:0,rounds:0,best:null,streak:0,history:[]}}catch{return{wins:0,rounds:0,best:null,streak:0,history:[]}}}
+function saveStats(){try{localStorage.setItem('knight-duel-stats',JSON.stringify(stats))}catch{}}
+function pos(square){return{x:FILES.indexOf(square[0]),y:8-Number(square[1])}}
+function sq(p){return FILES[p.x]+(8-p.y)}
+function key(p){return p.x+','+p.y}
+function same(a,b){return a.x===b.x&&a.y===b.y}
+function inside(p){return p.x>=0&&p.x<8&&p.y>=0&&p.y<8}
+function legal(path){const cur=path.at(-1),seen=new Set(path.map(key));return DELTAS.map(([dx,dy])=>({x:cur.x+dx,y:cur.y+dy})).filter(p=>inside(p)&&!seen.has(key(p)))}
+function terminal(path){return path.length===64||legal(path).length===0}
+function fmtTime(ms){const t=Math.max(0,ms)/1000,m=Math.floor(t/60),s=Math.floor(t%60),d=Math.floor((t%1)*10);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+d}
+function elapsedNow(){return matchStarted?performance.now()-startedAt:0}
+function updateTimer(){elapsed=elapsedNow();$('timer').textContent=fmtTime(elapsed)}
+function startClock(){if(matchStarted)return;matchStarted=true;startedAt=performance.now();timerId=setInterval(updateTimer,100)}
+function updateStatsUI(){
+ $('bestTime').textContent=stats.best==null?'—':fmtTime(stats.best);
+ $('wins').textContent=stats.wins;$('rounds').textContent=stats.rounds;
+ $('winRate').textContent=stats.rounds?Math.round(stats.wins/stats.rounds*100)+'%':'—';$('streak').textContent=stats.streak;
+ $('recentList').innerHTML=stats.history.length?stats.history.slice(0,4).map(x=>'<div class="recent-row"><span>'+x.result+'</span><span>'+fmtTime(x.time)+'</span></div>').join(''):'<div class="recent-row"><span>Пока нет матчей</span><span>—</span></div>';
+}
+function setModelState(text,state='wait'){$('modelStatus').textContent=text;$('modelDot').className='dot'+(state==='ready'?' ready':state==='error'?' error':'')}
+async function loadModel(){
+ try{
+  if(!window.ort)throw new Error('ONNX Runtime не загрузился');
+  ort.env.wasm.numThreads=Math.min(4,navigator.hardwareConcurrency||2);
+  session=await ort.InferenceSession.create('./knight.onnx',{executionProviders:['wasm'],externalData:[{path:'knight.onnx.data',data:'./knight.onnx.data'}]});
+  modelReady=true;setModelState('Нейросеть загружена · ONNX Runtime','ready');
+  console.info('ONNX inputs',session.inputNames,session.inputMetadata,'outputs',session.outputNames,session.outputMetadata);
+  if(matchStarted&&!aiDone)scheduleAi(150);
+ }catch(e){modelError=e.message||String(e);modelReady=false;setModelState('Ошибка загрузки модели: '+modelError,'error');console.error('ONNX load failed',e)}
+}
+function typedArray(type,length){
+ if(type==='bool'||type==='uint8')return new Uint8Array(length);
+ if(type==='int64')return new BigInt64Array(length);
+ if(type==='int32')return new Int32Array(length);
+ if(type==='float64')return new Float64Array(length);
+ return new Float32Array(length);
+}
+function makeObservation(path,valid){
+ const visited=new Set(path.map(key)),current=path.at(-1),legalSet=new Set(valid.map(key)),progress=path.length/64;
+ const cnn=new Float32Array(4*64),transformer=new Float32Array(64*4),mask=new Float32Array(64);
+ for(let i=0;i<64;i++){
+  const p={x:i%8,y:Math.floor(i/8)},k=key(p),v=visited.has(k)?1:0,c=same(p,current)?1:0,l=legalSet.has(k)?1:0;
+  const features=[v,c,l,progress];
+  for(let ch=0;ch<4;ch++){cnn[ch*64+i]=features[ch];transformer[i*4+ch]=features[ch]}
+  mask[i]=l;
  }
- renderInfo();
+ return{cnn,transformer,mask};
 }
-function renderInfo(){
- const n=path.length,pct=Math.round(n/64*100),current=path.at(-1),moves=legal(current);
- countEl.textContent=n+' / 64';percentEl.textContent=pct+'%';fill.style.width=pct+'%';
- document.getElementById('undo').disabled=n<=1;
- if(n===64){finished=true;status.textContent='Маршрут завершён · '+name(current);showEnd(true)}
- else if(moves.length===0){finished=true;status.textContent='Нет доступных ходов · '+name(current);showEnd(false)}
- else{finished=false;endScreen.classList.remove('visible');status.textContent='Сейчас: '+name(current)+' · доступно ходов: '+moves.length}
+function tensorForInput(meta,obs,name){
+ const shape=meta.shape.map(d=>typeof d==='number'&&d>0?d:(d==='batch'?1:1));
+ const count=shape.reduce((a,b)=>a*b,1),n=name.toLowerCase();
+ let data;
+ if(shape.length===4&&shape[1]===4&&shape[2]===8&&shape[3]===8)data=obs.cnn;
+ else if(shape.length===3&&shape[1]===64&&shape[2]===4)data=obs.transformer;
+ else if(count===64&&(n.includes('mask')||n.includes('valid')))data=obs.mask;
+ else if(count===64&&shape.length===2)data=obs.mask;
+ else throw new Error('Неизвестный вход модели: '+name+' '+JSON.stringify(meta.shape));
+ if(meta.type==='bool')data=Uint8Array.from(data,x=>x?1:0);
+ else if(meta.type==='int64')data=BigInt64Array.from(data,x=>BigInt(Math.round(x)));
+ else if(meta.type==='int32')data=Int32Array.from(data);
+ else if(!(data instanceof Float32Array))data=Float32Array.from(data);
+ return new ort.Tensor(meta.type||'float32',data,shape);
 }
-function showEnd(won){document.getElementById('endIcon').textContent=won?'🏆':'♟';document.getElementById('endTitle').textContent=won?'Победа!':'Ходов больше нет';document.getElementById('endMessage').textContent=won?'Ты прошёл весь маршрут и посетил все 64 клетки.':'Конь оказался в тупике на клетке '+name(path.at(-1))+'. Попробуй построить другой маршрут.';endScreen.classList.add('visible')}
-function move(p){
- if(finished)return;
- if(!legal(path.at(-1)).some(q=>same(q,p))){toast.textContent='Так конь не ходит — выбери допустимую клетку.';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1600);return}
- path.push(p);hintCell=null;toast.textContent='';build();
+async function inferMove(path){
+ if(!session)throw new Error('Модель не загружена');
+ const moves=legal(path);if(!moves.length)return null;
+ const obs=makeObservation(path,moves),feeds={};
+ session.inputNames.forEach((name,i)=>{feeds[name]=tensorForInput(session.inputMetadata[i],obs,name)});
+ const outputs=await session.run(feeds);
+ let policy=null;
+ for(const name of session.outputNames){const out=outputs[name];if(out&&out.data&&out.data.length===64){policy=out.data;break}}
+ if(!policy)throw new Error('Выход policy не содержит 64 оценки');
+ let best=null,bestScore=-Infinity;
+ for(const p of moves){const score=Number(policy[p.y*8+p.x]);if(Number.isFinite(score)&&score>bestScore){bestScore=score;best=p}}
+ if(!best)throw new Error('Модель не выбрала допустимый ход');
+ return best;
 }
-function undo(){if(path.length<=1)return;path.pop();finished=false;hintCell=null;toast.textContent='Последний ход отменён.';build()}
-function reset(){path=[{...START}];finished=false;hintCell=null;toast.textContent='';endScreen.classList.remove('visible');build()}
-function hint(){
- if(finished)return;
- const options=legal(path.at(-1));
- if(!options.length){toast.textContent='Допустимых ходов больше нет.';return}
- // Warnsdorff: prefer the next square with the fewest onward moves.
- const seen=visited();
- const score=(p)=>offsets.map(([dx,dy])=>({x:p.x+dx,y:p.y+dy})).filter(q=>inside(q)&&!seen.has(key(q))&&!same(q,p)).length;
- options.sort((a,b)=>score(a)-score(b));
- hintCell=options[0];toast.textContent='Подсказка: попробуй '+name(hintCell)+'.';build();
+function drawBoard(element,path,interactive){
+ element.innerHTML='';const visited=new Map(path.map((p,i)=>[key(p),i]));
+ for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+  const p={x,y},b=document.createElement(interactive?'button':'div');if(interactive)b.type='button';
+  b.className='square '+((x+y)%2?'dark':'light')+(visited.has(key(p))?' visited':'')+(same(p,path.at(-1))?' current':'');
+  if(interactive){b.classList.add('player');b.setAttribute('role','gridcell');b.setAttribute('aria-label',sq(p));b.addEventListener('click',()=>playerMove(p))}
+  const index=visited.get(key(p));
+  if(x===0){const r=document.createElement('span');r.className='coord rank';r.textContent=8-y;b.append(r)}
+  if(y===7){const f=document.createElement('span');f.className='coord file';f.textContent=FILES[x];b.append(f)}
+  if(index===path.length-1){const piece=document.createElement('span');piece.className='piece';piece.textContent='♞';b.append(piece)}
+  else if(index!==undefined){const n=document.createElement('span');n.className='coord';n.style.position='relative';n.style.fontSize='clamp(9px,1.5vmin,14px)';n.textContent=index+1;b.append(n)}
+  element.append(b);
+ }
 }
-document.getElementById('undo').addEventListener('click',undo);
-document.getElementById('reset').addEventListener('click',reset);
-document.getElementById('hint').addEventListener('click',hint);
-document.getElementById('playAgain').addEventListener('click',reset);
-document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='z'||e.key==='Backspace'){e.preventDefault();undo()}else if(e.key.toLowerCase()==='r'){reset()}});
-board.addEventListener('contextmenu',e=>{e.preventDefault();undo()});
-build();
+function render(){
+ drawBoard($('playerBoard'),playerPath,true);drawBoard($('aiBoard'),aiPath,false);
+ $('playerCount').textContent=playerPath.length+' / 64';$('aiCount').textContent=aiPath.length+' / 64';
+ $('playerMoves').textContent=playerPath.length-1;$('aiMoves').textContent=aiPath.length-1;
+ $('startSquarePlayer').textContent=start?sq(start):'—';$('startSquareAi').textContent=start?sq(start):'—';
+ $('playerState').textContent=playerDone?'Финиш':matchStarted?'В игре':'Ожидание';
+ $('playerState').className='pill'+(playerDone?' done':'');
+ $('aiState').textContent=aiDone?'Финиш':modelReady?(matchStarted?'В игре':'Готов'):'Загрузка модели';
+ $('aiState').className='pill'+(aiDone?' done':modelReady?'':' wait');
+}
+function newMatch(){
+ clearTimeout(aiTimer);clearInterval(timerId);timerId=null;aiTimer=null;
+ const idx=Math.floor(Math.random()*64);start=pos(ALL_SQUARES[idx]);playerPath=[{...start}];aiPath=[{...start}];
+ startedAt=0;elapsed=0;matchStarted=false;matchSaved=false;aiBusy=false;aiDone=false;playerDone=false;aiFinishedAt=null;playerFinishedAt=null;
+ aiName=names[Math.floor(Math.random()*names.length)];$('aiName').textContent=aiName;$('aiAvatar').textContent=avatars[Math.floor(Math.random()*avatars.length)];
+ $('timer').textContent='00:00.0';$('matchMessage').textContent='Обе стороны стартуют с '+sq(start)+'. Сделай первый ход — время пойдёт одновременно.';
+ $('resultModal').classList.remove('show');render();
+ if(modelReady)setModelState('Соперник подключён · '+aiName,'ready');
+}
+function playerMove(p){
+ if(!start||playerDone||!matchStarted&&playerPath.length!==1)return;
+ if(!legal(playerPath).some(q=>same(q,p)))return;
+ startClock();playerPath.push(p);
+ if(terminal(playerPath)){playerDone=true;playerFinishedAt=elapsedNow()}
+ render();$('matchMessage').textContent='Матч идёт · '+(playerPath.length-1)+' твоих ходов · '+(aiPath.length-1)+' ходов соперника';
+ if(!aiDone)scheduleAi(180);
+ checkMatch();
+}
+function scheduleAi(delay=400){if(aiDone||aiBusy||!matchStarted||!modelReady)return;clearTimeout(aiTimer);aiTimer=setTimeout(runAi,delay)}
+async function runAi(){
+ if(aiDone||aiBusy||!matchStarted||!modelReady)return;
+ const moves=legal(aiPath);if(!moves.length){aiDone=true;render();checkMatch();return}
+ aiBusy=true;
+ try{
+  const move=await inferMove(aiPath);
+  if(!move){aiDone=true}else{aiPath.push(move);if(terminal(aiPath)){aiDone=true;aiFinishedAt=elapsedNow()}}
+ }catch(e){aiDone=true;modelError=e.message||String(e);setModelState('Ошибка инференса: '+modelError,'error');console.error('AI inference failed',e)}
+ finally{aiBusy=false;render();if(!aiDone)scheduleAi(430);checkMatch()}
+}
+function checkMatch(){
+ if(matchSaved||!playerDone||!aiDone)return;
+ matchSaved=true;clearInterval(timerId);timerId=null;elapsed=elapsedNow();$('timer').textContent=fmtTime(elapsed);
+ const playerWon=playerPath.length===64,aiWon=aiPath.length===64;
+ let result,headline,icon;
+ if(playerWon&&aiWon){const pt=playerFinishedAt??elapsed,at=aiFinishedAt??elapsed;result=pt<=at?'Победа':'Поражение';headline=pt<=at?'Ты быстрее!':'Соперник быстрее';icon=pt<=at?'🏆':'🤖'}
+ else if(playerWon){result='Победа';headline='Ты прошёл маршрут!';icon='🏆'}
+ else if(aiWon){result='Поражение';headline=aiName+' победил';icon='🤖'}
+ else{result='Ничья';headline='Оба коня застряли';icon='🤝'}
+ stats.rounds++;if(result==='Победа'){stats.wins++;stats.streak++;if(stats.best==null||elapsed<stats.best)stats.best=elapsed}else stats.streak=0;
+ stats.history.unshift({result,time:elapsed});stats.history=stats.history.slice(0,8);saveStats();updateStatsUI();
+ $('matchMessage').textContent='Матч завершён · '+result+' · '+fmtTime(elapsed);
+ $('resultIcon').textContent=icon;$('resultTitle').textContent=headline;
+ $('resultText').textContent='Ты: '+playerPath.length+'/64 · '+aiName+': '+aiPath.length+'/64 · время матча '+fmtTime(elapsed)+'.';
+ $('resultModal').classList.add('show');
+}
+$('newMatch').addEventListener('click',newMatch);$('again').addEventListener('click',newMatch);
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n')newMatch()});
+updateStatsUI();newMatch();loadModel();
 })();
 </script>
 </body>
