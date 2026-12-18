@@ -205,7 +205,8 @@ function newMatch(){
  if(modelReady)setModelState('Соперник подключён · '+aiName,'ready');
 }
 function playerMove(p){
- if(!start||playerDone||!matchStarted&&playerPath.length!==1)return;
+ if(!start||playerDone)return;
+ if(!modelReady){$('matchMessage').textContent=modelError?'Нейросеть не загрузилась: '+modelError:'Подключаем нейросеть — первый ход пока недоступен.';return;}
  if(!legal(playerPath).some(q=>same(q,p)))return;
  startClock();playerPath.push(p);
  if(terminal(playerPath)){playerDone=true;playerFinishedAt=elapsedNow()}
@@ -233,7 +234,7 @@ function checkMatch(){
  else if(playerWon){result='Победа';headline='Ты прошёл маршрут!';icon='🏆'}
  else if(aiWon){result='Поражение';headline=aiName+' победил';icon='🤖'}
  else{result='Ничья';headline='Оба коня застряли';icon='🤝'}
- stats.rounds++;if(result==='Победа'){stats.wins++;stats.streak++;if(stats.best==null||elapsed<stats.best)stats.best=elapsed}else stats.streak=0;
+ stats.rounds++;if(result==='Победа'){stats.wins++;stats.streak++;const playerTime=playerFinishedAt??elapsed;if(stats.best==null||playerTime<stats.best)stats.best=playerTime}else stats.streak=0;
  stats.history.unshift({result,time:elapsed});stats.history=stats.history.slice(0,8);saveStats();updateStatsUI();
  $('matchMessage').textContent='Матч завершён · '+result+' · '+fmtTime(elapsed);
  $('resultIcon').textContent=icon;$('resultTitle').textContent=headline;
