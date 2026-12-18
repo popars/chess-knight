@@ -92,7 +92,7 @@ const ALL_SQUARES=Array.from({length:64},(_,i)=>FILES[i%8]+ROWS[Math.floor(i/8)]
 const $=id=>document.getElementById(id);
 const names=['KnightFox','SilentBishop','PixelRider','RookRunner','Mistral','NeuralNinja','BlueComet','EndgameBot','LunaKnight','Vector'];
 const avatars=['🤖','🦊','🧠','👾','♟️','🛰️'];
-let playerPath=[],aiPath=[],start=null,startedAt=0,elapsed=0,timerId=null,aiTimer=null,session=null,modelReady=false,modelError='',matchStarted=false,matchSaved=false,aiBusy=false,aiDone=false,playerDone=false,aiFinishedAt=null,playerFinishedAt=null,aiName='',
+let playerPath=[],aiPath=[],start=null,startedAt=0,elapsed=0,timerId=null,aiTimer=null,session=null,modelReady=false,modelError='',matchStarted=false,matchSaved=false,aiBusy=false,aiDone=false,playerDone=false,aiFinishedAt=null,playerFinishedAt=null,aiName='';
 let stats=loadStats();stats.playerSamples=stats.playerSamples||0;stats.avgPlayerMoveMs=stats.avgPlayerMoveMs??null;
 function loadStats(){try{return JSON.parse(localStorage.getItem('knight-duel-stats'))||{wins:0,rounds:0,best:null,streak:0,history:[],avgPlayerMoveMs:null,playerSamples:0}}catch{return{wins:0,rounds:0,best:null,streak:0,history:[],avgPlayerMoveMs:null,playerSamples:0}}}
 function saveStats(){try{localStorage.setItem('knight-duel-stats',JSON.stringify(stats))}catch{}}
