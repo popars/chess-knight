@@ -69,7 +69,7 @@ function build(){
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
   const p={x,y},b=document.createElement('button');b.type='button';b.className='square '+((x+y)%2?'dark':'light');b.dataset.x=x;b.dataset.y=y;b.setAttribute('role','gridcell');b.setAttribute('aria-label',name(p));b.addEventListener('click',()=>move(p));
   const idx=path.findIndex(q=>same(q,p));
-  if(idx>=0&&idx<path.length-1)b.classList.add('visited');
+  if(idx>=0)b.classList.add('visited');
   if(idx===path.length-1)b.classList.add('current');
   if(hintCell&&same(hintCell,p))b.classList.add('legal');
   if(x===0){const r=document.createElement('span');r.className='coord rank';r.textContent=8-y;b.append(r)}
