@@ -27,11 +27,11 @@ header{height:44px;flex:none;display:flex;align-items:center;justify-content:spa
 button.action{background:var(--panel2);border:1px solid #405166;color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap;transition:.15s}
 button.action:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}button.action:disabled{opacity:.38;cursor:not-allowed}button.primary{background:var(--accent);border-color:var(--accent);color:#20232a}
 .toast{position:fixed;bottom:58px;left:50%;transform:translateX(-50%);background:#19222e;border:1px solid #405166;border-radius:8px;padding:7px 12px;color:var(--good);font-size:12px;pointer-events:none;z-index:5;opacity:0;transition:opacity .15s}.toast.show{opacity:1}
-.end-screen{position:fixed;inset:0;z-index:20;background:rgba(8,12,18,.91);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
-.end-screen.visible{opacity:1;visibility:visible}.end-card{width:min(460px,100%);padding:clamp(28px,6vw,52px);background:linear-gradient(145deg,#202c3a,#131b25);border:1px solid #46576b;border-radius:24px;box-shadow:0 24px 100px #0009}
-.end-icon{font-size:54px;line-height:1}.end-card h2{font-size:clamp(30px,7vw,48px);margin:16px 0 8px}.end-card p{color:var(--muted);margin:0 0 24px;font-size:15px}.end-card .action{font-size:14px;padding:12px 22px}
+.end-screen{position:fixed;left:50%;bottom:58px;z-index:20;transform:translate(-50%,10px);display:flex;justify-content:center;width:max-content;max-width:calc(100vw - 24px);padding:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,transform .18s,visibility .18s}
+.end-screen.visible{opacity:1;visibility:visible;transform:translate(-50%,0)}.end-card{display:flex;align-items:center;gap:10px;width:auto;max-width:100%;padding:9px 12px;background:rgba(25,34,46,.96);border:1px solid #52647a;border-radius:12px;box-shadow:0 8px 28px #0006;text-align:left;pointer-events:auto}
+.end-icon{font-size:20px;line-height:1}.end-card h2{font-size:13px;white-space:nowrap;margin:0}.end-card p{color:var(--muted);margin:0;font-size:11px;max-width: min(34vw,300px)}.end-card .action{font-size:11px;padding:7px 10px;flex:none}
 @media(max-width:600px){main{padding:8px;gap:6px}header{height:38px}.brand{gap:6px}.eyebrow{font-size:8px}h1{font-size:13px}.progress{gap:6px;max-width:52%}.progress strong{font-size:12px}.progress span{font-size:10px}.board-wrap{width:min(100%,calc(100dvh - 104px));max-width:calc(100dvh - 104px);padding:4px;border-radius:9px}.controls{height:36px;gap:5px}.status{font-size:10px}.action{padding:7px 8px!important;font-size:11px!important}}
-@media(max-height:520px){main{padding:5px 10px;gap:4px}header{height:30px}.board-wrap{width:min(calc(100dvh - 82px),calc(100vw - 20px));max-width:calc(100dvh - 82px);padding:3px}.controls{height:30px}}
+@media(max-height:520px){main{padding:5px 10px;gap:4px}header{height:30px}.board-wrap{width:min(calc(100dvh - 82px),calc(100vw - 20px));max-width:calc(100dvh - 82px);padding:3px}.controls{height:30px}.end-screen{bottom:42px}.end-card{padding:6px 9px}.end-card p{max-width:28vw}}
 </style>
 </head>
 <body>
@@ -49,7 +49,7 @@ button.action:hover:not(:disabled){border-color:var(--accent);transform:translat
 </div>
 <div class="toast" id="toast"></div>
 </main>
-<div class="end-screen" id="endScreen" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+<div class="end-screen" id="endScreen" role="status" aria-live="polite" aria-labelledby="endTitle">
  <div class="end-card"><div class="end-icon" id="endIcon">🏆</div><h2 id="endTitle">Победа!</h2><p id="endMessage">Ты посетил все 64 клетки.</p><button class="action primary" id="playAgain">Сыграть ещё раз</button></div>
 </div>
 <script>
