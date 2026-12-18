@@ -201,7 +201,7 @@ function newMatch(){
  startedAt=0;elapsed=0;matchStarted=false;matchSaved=false;aiBusy=false;aiDone=false;playerDone=false;aiFinishedAt=null;playerFinishedAt=null;openingWait=false;
  aiName=names[Math.floor(Math.random()*names.length)];$('aiName').textContent=aiName;$('aiAvatar').textContent=avatars[Math.floor(Math.random()*avatars.length)];
  $('timer').textContent='00:00.0';setNotice('Обе стороны стартуют с '+sq(start)+'. Сделай первый ход — время пойдёт одновременно.','');
- $('resultModal').classList.remove('show');render();
+ render();
  if(modelReady)setModelState('Соперник подключён · '+aiName,'ready');
 }
 function playerMove(p){
@@ -211,11 +211,11 @@ function playerMove(p){
  startClock();playerPath.push(p);
  if(terminal(playerPath)){playerDone=true;playerFinishedAt=elapsedNow()}
  render();
- if(!aiDone&&!aiPath.length){openingWait=true;aiBusy=true;setNotice('Соперник обдумывает первый ход…','waiting');aiTimer=setTimeout(()=>{openingWait=false;aiBusy=false;scheduleAi(0)},1000)}
+ if(!aiDone&&aiPath.length===1){openingWait=true;aiBusy=true;setNotice('Соперник обдумывает первый ход…','waiting');aiTimer=setTimeout(()=>{openingWait=false;aiBusy=false;scheduleAi(0)},1000)}
  else if(!aiDone)scheduleAi();
  checkMatch();
 }
-function aiTargetDelay(){const observed=Number(stats.avgPlayerMoveMs)||4000;return Math.max(2850,Math.min(4750,observed*0.94))}
+function aiTargetDelay(){const observed=Number(stats.avgPlayerMoveMs)||4000;return Math.max(500,Math.min(20000,observed*0.94))}
 function randomAiDelay(){const target=aiTargetDelay();return Math.round(target*(0.55+Math.random()*0.90))}
 function setNotice(message,state=''){const el=$('matchMessage');el.textContent=message;el.className='match-footer'+(state?' '+state:'')}
 function scheduleAi(delay=randomAiDelay()){if(aiDone||aiBusy||openingWait||!matchStarted||!modelReady)return;clearTimeout(aiTimer);aiTimer=setTimeout(runAi,delay)}
@@ -227,7 +227,7 @@ async function runAi(){
   const move=await inferMove(aiPath);
   if(!move){aiDone=true}else{aiPath.push(move);if(terminal(aiPath)){aiDone=true;aiFinishedAt=elapsedNow()}}
  }catch(e){aiDone=true;modelError=e.message||String(e);setModelState('Ошибка инференса: '+modelError,'error');console.error('AI inference failed',e)}
- finally{aiBusy=false;render();if(!aiDone)scheduleAi(430);checkMatch()}
+ finally{aiBusy=false;render();if(!aiDone)scheduleAi();checkMatch()}
 }
 function checkMatch(){
  if(matchSaved||!playerDone||!aiDone)return;
